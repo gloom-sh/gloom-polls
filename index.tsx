@@ -5,7 +5,7 @@ import { POLLS_PANE_ID, POLLS_PLUGIN_ID } from "./types";
 export const pollsPlugin: GloomPlugin = {
   id: POLLS_PLUGIN_ID,
   name: "Polls",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "Political polls from VoteHub (CC BY 4.0)",
   homepage: "https://github.com/gloom-sh/gloom-polls",
   toggleable: true,
@@ -13,7 +13,7 @@ export const pollsPlugin: GloomPlugin = {
   // Public JSON over HTTPS, so every renderer. VoteHub sends no CORS headers,
   // which is why the host is declared: the web app proxies it.
   targets: ["cli", "tui", "desktop", "web"],
-  hosts: ["api.votehub.com"],
+  hosts: ["polling.votehub.com"],
 
   panes: [
     {
