@@ -1,6 +1,6 @@
 {
   "name": "gloom-polls",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Political polls from VoteHub for Gloom",
   "type": "module",
   "main": "index.tsx",

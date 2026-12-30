@@ -20,7 +20,7 @@ Enter opens a poll: when and by whom it was fielded, sample, margin of error, th
 
 ## Data
 
-[VoteHub](https://votehub.com), licensed CC BY 4.0. Fetched directly from `api.votehub.com`; nothing goes through Gloom Cloud.
+[VoteHub](https://votehub.com), licensed CC BY 4.0. Fetched directly from `polling.votehub.com`; nothing goes through Gloom Cloud.
 
 ## Development
 

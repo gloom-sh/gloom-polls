@@ -2,7 +2,9 @@ import { createThrottledFetch } from "gloomberb/utils";
 import { httpFetch } from "gloomberb/utils";
 import type { VoteHubPoll } from "./types";
 
-const BASE_URL = "https://api.votehub.com";
+const BASE_URL = "https://polling.votehub.com";
+/** The most polls one request answers with. A category holds up to a few thousand. */
+const PAGE_SIZE = 500;
 
 const VOTEHUB_FETCH = createThrottledFetch({
   requestsPerMinute: 30,
@@ -17,12 +19,17 @@ const VOTEHUB_FETCH = createThrottledFetch({
   transport: httpFetch,
 });
 
-export function parseVoteHubPollsPayload(body: unknown): VoteHubPoll[] {
-  if (Array.isArray(body)) return body.filter(isVoteHubPoll);
-  if (body && typeof body === "object" && Array.isArray((body as { polls?: unknown }).polls)) {
-    return (body as { polls: unknown[] }).polls.filter(isVoteHubPoll);
-  }
-  return [];
+interface PollPage {
+  polls: VoteHubPoll[];
+  /** Polls the request matches over all pages. */
+  total: number;
+}
+
+/** One page of `/polls`: `{ items, total }`. Anything else is an error, not an empty category. */
+export function parseVoteHubPollPage(body: unknown): PollPage {
+  const { items, total } = (body ?? {}) as { items?: unknown; total?: unknown };
+  if (!Array.isArray(items)) throw new Error("VoteHub sent no list of polls");
+  return { polls: items.filter(isVoteHubPoll), total: typeof total === "number" ? total : items.length };
 }
 
 function isVoteHubPoll(value: unknown): value is VoteHubPoll {
@@ -41,17 +48,27 @@ function buildUrl(path: string, params?: Record<string, string | undefined>): st
   return url.toString();
 }
 
-export async function fetchVoteHubPolls(params?: {
-  pollType?: string;
-  subject?: string;
-}): Promise<VoteHubPoll[]> {
+async function fetchPollPage(pollType: string | undefined, offset: number): Promise<PollPage> {
   const url = buildUrl("/polls", {
-    poll_type: params?.pollType,
-    subject: params?.subject,
+    poll_type: pollType,
+    limit: String(PAGE_SIZE),
+    offset: offset > 0 ? String(offset) : undefined,
   });
   const response = await VOTEHUB_FETCH.fetch(url);
   if (!response.ok) {
     throw new Error(`VoteHub request failed (${response.status})`);
   }
-  return parseVoteHubPollsPayload(await response.json());
+  return parseVoteHubPollPage(await response.json());
+}
+
+/** Every poll of a type. The averages and trends need all of them, so a page that fails fails the read. */
+export async function fetchVoteHubPolls(params?: { pollType?: string }): Promise<VoteHubPoll[]> {
+  const first = await fetchPollPage(params?.pollType, 0);
+  const offsets: number[] = [];
+  for (let offset = PAGE_SIZE; offset < first.total; offset += PAGE_SIZE) offsets.push(offset);
+  const rest = await Promise.all(offsets.map((offset) => fetchPollPage(params?.pollType, offset)));
+  // A poll published between two requests moves the others along by one.
+  const byId = new Map<string, VoteHubPoll>();
+  for (const page of [first, ...rest]) for (const poll of page.polls) byId.set(poll.id, poll);
+  return [...byId.values()];
 }

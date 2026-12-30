@@ -15,7 +15,7 @@
     "web"
   ],
   "hosts": [
-    "api.votehub.com"
+    "polling.votehub.com"
   ],
   "contributes": {
     "panes": [

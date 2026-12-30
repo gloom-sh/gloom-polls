@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseVoteHubPollsPayload } from "./client";
+import { parseVoteHubPollPage } from "./client";
 import {
   choiceTone,
   computeMarginOfError,
@@ -41,11 +41,11 @@ function makePoll(overrides: Partial<VoteHubPoll> = {}): VoteHubPoll {
 }
 
 describe("VoteHub normalize", () => {
-  test("accepts a bare poll array or a { polls } envelope", () => {
-    const poll = makePoll();
-    expect(parseVoteHubPollsPayload([poll])).toHaveLength(1);
-    expect(parseVoteHubPollsPayload({ polls: [poll] })).toHaveLength(1);
-    expect(parseVoteHubPollsPayload({ data: [poll] })).toHaveLength(0);
+  test("reads a page of polls and refuses an answer without one", () => {
+    const page = parseVoteHubPollPage({ items: [makePoll(), { id: 1 }], total: 3258 });
+    expect(page.polls).toHaveLength(1);
+    expect(page.total).toBe(3258);
+    expect(() => parseVoteHubPollPage({ detail: "relocated" })).toThrow();
   });
 
   test("summarizes a two-way result and lead", () => {
