@@ -21,6 +21,8 @@ export const pollsPlugin: GloomPlugin = {
       name: "Polls",
       icon: "P",
       component: PollsPane,
+      // The polls are VoteHub's (CC BY 4.0), so reports and screenshots credit it.
+      reportFreshness: { source: "VoteHub", status: "not-a-feed", basis: "published polls" },
       defaultPosition: "right",
       defaultMode: "floating",
       defaultFloatingSize: { width: 100, height: 32 },
