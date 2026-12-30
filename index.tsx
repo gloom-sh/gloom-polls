@@ -2,6 +2,12 @@ import type { GloomPlugin } from "gloomberb/types/plugin";
 import { PollsPane } from "./pane";
 import { POLLS_PANE_ID, POLLS_PLUGIN_ID } from "./types";
 
+// The polls are VoteHub's (CC BY 4.0), so reports and screenshots credit it. Spread into the pane
+// because the type of the oldest app this plugin supports does not know the field, and ignores it.
+const POLL_SOURCE = {
+  reportFreshness: { source: "VoteHub", status: "not-a-feed", basis: "published polls" },
+} as const;
+
 export const pollsPlugin: GloomPlugin = {
   id: POLLS_PLUGIN_ID,
   name: "Polls",
@@ -21,6 +27,7 @@ export const pollsPlugin: GloomPlugin = {
       name: "Polls",
       icon: "P",
       component: PollsPane,
+      ...POLL_SOURCE,
       defaultPosition: "right",
       defaultMode: "floating",
       defaultFloatingSize: { width: 100, height: 32 },
